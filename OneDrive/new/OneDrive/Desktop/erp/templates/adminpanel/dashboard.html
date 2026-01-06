@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-3">Admin Dashboard</h3>
+
+<!-- ================= QUICK ACTIONS ================= -->
+<div class="mb-4 text-end">
+    <a href="{% url 'timetable-manage' %}" class="btn btn-info">
+        📅 Manage Timetable
+    </a>
+</div>
+
+<!-- ================= ADD COACHING SCHEDULE ================= -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-primary text-white">
+        Add Coaching Schedule
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Date</label>
+                    {{ form.date }}
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Time</label>
+                    {{ form.time }}
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100">Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= COACHING SCHEDULE LIST ================= -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-dark text-white">
+        Coaching Schedules
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered text-center">
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+            {% for s in schedules %}
+            <tr>
+                <td>{{ s.date }}</td>
+                <td>{{ s.time }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No schedules added yet</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- ================= STUDENT REQUESTS ================= -->
+<div class="card shadow">
+    <div class="card-header bg-secondary text-white">
+        Student Requests
+    </div>
+    <div class="card-body">
+        <table class="table table-striped text-center">
+            <tr>
+                <th>Student</th>
+                <th>Request</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            {% for r in requests %}
+            <tr>
+                <td>{{ r.student.username }}</td>
+                <td>{{ r.request_type }}</td>
+                <td>{{ r.reason|default:"-" }}</td>
+                <td>
+                    {% if r.status == "PENDING" %}
+                        <span class="badge bg-warning">Pending</span>
+                    {% elif r.status == "APPROVED" %}
+                        <span class="badge bg-success">Approved</span>
+                    {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.status == "PENDING" %}
+                        <a href="{% url 'update-request' r.id 'APPROVED' %}"
+                           class="btn btn-success btn-sm">Approve</a>
+                        <a href="{% url 'update-request' r.id 'REJECTED' %}"
+                           class="btn btn-danger btn-sm">Reject</a>
+                    {% else %}
+                        <span class="text-muted">Done</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No student requests</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

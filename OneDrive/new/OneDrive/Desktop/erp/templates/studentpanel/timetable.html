@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">My Weekly Timetable</h3>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        Class Timetable
+    </div>
+    <div class="card-body">
+
+        {% if timetable %}
+        <table class="table table-bordered text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Day</th>
+                    <th>Subject</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in timetable %}
+                <tr>
+                    <td>{{ t.get_day_display }}</td>
+                    <td>{{ t.subject }}</td>
+                    <td>{{ t.start_time }}</td>
+                    <td>{{ t.end_time }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted text-center">
+            Timetable has not been published yet.
+        </p>
+        {% endif %}
+
+        <div class="mt-3 text-end">
+            <a href="{% url 'student-dashboard' %}" class="btn btn-outline-primary btn-sm">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
